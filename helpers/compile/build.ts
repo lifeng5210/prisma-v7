@@ -12,6 +12,7 @@ import { map } from '../blaze/map'
 import { omit } from '../blaze/omit'
 import { pipe } from '../blaze/pipe'
 import { fixImportsPlugin } from './plugins/fixImportsPlugin'
+import { kbReleasePlugin } from './plugins/kbReleasePlugin'
 import { onErrorPlugin } from './plugins/onErrorPlugin'
 import { resolvePathsPlugin } from './plugins/resolvePathsPlugin'
 import { createTypeEmissionCache, tscPlugin, TypeEmissionCache } from './plugins/tscPlugin'
@@ -50,6 +51,7 @@ const applyDefaults = (options: BuildOptions, typeEmission: TypeEmissionCache): 
   outfile: options.outfile ? getOutFile(options) : undefined,
   outdir: options.outfile ? undefined : getOutDir(options),
   plugins: [
+    ...(process.env.PRISMA_KB_RELEASE_VERSION ? [kbReleasePlugin(process.env.PRISMA_KB_RELEASE_VERSION)] : []),
     ...(options.plugins ?? []),
     resolvePathsPlugin,
     fixImportsPlugin,

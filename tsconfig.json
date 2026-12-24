@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.utils.typecheck.json",
-  "include": ["./**/*", ".eslintrc.js"],
+  "include": ["./**/*", ".eslintrc.js", ".size-limit.cjs"],
   // same list as in tsconfig.regular.json, minus extra test exclusion and sandbox
   "exclude": [
     "**/dist",

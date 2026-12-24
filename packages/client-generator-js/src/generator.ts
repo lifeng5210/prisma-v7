@@ -1,10 +1,10 @@
 import path from 'node:path'
 
-import { enginesVersion } from '@prisma/engines-version'
 import { Generator, GeneratorConfig, GeneratorManifest, GeneratorOptions } from '@prisma/generator'
 import { BuiltInProvider, parseEnvValue } from '@prisma/internals'
+import { enginesVersion } from '@prisma-kb/engines-version'
 
-import { version as clientVersion } from '../package.json'
+import { name as clientPackage, version as clientVersion } from '../../client/package.json'
 import { generateClient } from './generateClient'
 import { resolvePrismaClient } from './resolvePrismaClient'
 
@@ -37,29 +37,15 @@ export class PrismaClientJsGenerator implements Generator {
     //   console.warn(MISSING_CUSTOM_OUTPUT_PATH_WARNING)
     // }
 
-    // If `this.#shouldResolvePrismaClient` is true, which is normally the case,
-    // we find the default output path by resolving the path to the
-    // `@prisma/client` package. While we resolve the absolute path to the
-    // package itself, the generator will rewrite it to replace
-    // `.../@prisma/client` with `.../.prisma/client`, as long as
-    // `config.isCustomOutput` is false.
-    //
-    // If a custom output path is provided, then the default output path doesn't
-    // matter and we could use a static value here, but that unfortunately
-    // wouldn't allow us to avoid resolving the client directory and would only
-    // delay that until the `generate` method call because we copy the runtime
-    // files if a custom output path is used, and we also copy the WASM modules
-    // regardles of the output path. Not copying the runtime files is a breaking
-    // change, so we can only completely get rid of this behaviour in the new
-    // generator.
-    //
-    // If `this.#shouldResolvePrismaClient` is false, which is the case when
-    // using the JSON-RPC compatibility adapter for Prisma Studio, we should use
-    // a static value here.
+    // Resolve the package even for custom output. The legacy generator copies
+    // runtime and Wasm assets from it. Studio provides its own runtime path.
     const defaultOutput = this.#shouldResolvePrismaClient ? await this.#getPrismaClientPath(config) : '.prisma/client'
 
     return {
-      defaultOutput,
+      defaultOutput:
+        this.#shouldResolvePrismaClient && clientPackage === 'prisma-kb'
+          ? path.join(defaultOutput, '../.prisma/client')
+          : defaultOutput,
       prettyName: 'Prisma Client',
       version: clientVersion,
       requiresEngines: [],

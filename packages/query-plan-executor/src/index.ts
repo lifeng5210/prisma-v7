@@ -1,4 +1,6 @@
-export { version } from '../package.json'
+import { version as packageVersion } from '../package.json'
+
+export const version: string = packageVersion
 export { parseDuration } from './formats/duration'
 export { parseInteger } from './formats/numeric'
 export { parseSize } from './formats/size'
@@ -10,5 +12,5 @@ export { type LogLevel, parseLogLevel } from './log/log-level'
 export { type ConsoleLogLevel, type LogOptions, type Options } from './options'
 export { Server } from './server/server'
 export { type TransactionManager } from '@prisma/client-engine-runtime'
-export { type SqlDriverAdapter } from '@prisma/driver-adapter-utils'
+export { type SqlDriverAdapter } from '@prisma-kb/driver-adapter-utils'
 export { Temporal } from 'temporal-polyfill'

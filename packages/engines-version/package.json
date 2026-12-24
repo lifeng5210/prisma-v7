@@ -1,0 +1,26 @@
+{
+  "private": true,
+  "name": "@prisma-kb/engines-version",
+  "version": "7.10.0-kb.6",
+  "description": "Engine revision metadata for the Prisma Kingbase distribution",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "license": "Apache-2.0",
+  "author": "lifeng5210",
+  "prisma": {
+    "enginesVersion": "ff97cf5995bda73cf0ebf5c651b998d14c0a452e"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/king-db/prisma-orm-kingbase.git",
+    "directory": "packages/engines-version"
+  },
+  "homepage": "https://github.com/king-db/prisma-orm-kingbase",
+  "bugs": {
+    "url": "https://github.com/king-db/prisma-orm-kingbase/issues"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ]
+}

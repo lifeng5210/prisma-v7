@@ -26,9 +26,12 @@ const cliLifecyclePlugin: esbuild.Plugin = {
       // the schema Wasm packages are dependencies of @prisma/internals, so we resolve them from there
       const internalsPath = path.join(__dirname, '..', '..', 'internals')
 
-      const prismaWasmFile = require.resolve('@prisma/prisma-schema-wasm/src/prisma_schema_build_bg.wasm', {
-        paths: [internalsPath],
-      })
+      const prismaWasmFile = require.resolve(
+        '@prisma-kb/engine-bundle/prisma-schema-wasm/src/prisma_schema_build_bg.wasm',
+        {
+          paths: [internalsPath],
+        },
+      )
       await fs.promises.copyFile(prismaWasmFile, './build/prisma_schema_build_bg.wasm')
 
       // the package's `exports` map exposes the JS bindings but not the .wasm file, so we resolve
@@ -52,7 +55,15 @@ async function copyClientWasmRuntime() {
   const clientPath = path.join(__dirname, '..', '..', 'client')
   const clientRuntimePath = path.join(clientPath, 'runtime')
 
-  for (const provider of ['cockroachdb', 'mysql', 'postgresql', 'sqlite', 'sqlserver']) {
+  for (const provider of [
+    'cockroachdb',
+    'kingbase-mysql',
+    'kingbase-oracle',
+    'mysql',
+    'postgresql',
+    'sqlite',
+    'sqlserver',
+  ]) {
     for (const build of ['fast', 'small']) {
       const baseName = `query_compiler_${build}_bg.${provider}`
 
@@ -60,10 +71,13 @@ async function copyClientWasmRuntime() {
         await fs.promises.copyFile(path.join(clientRuntimePath, file), `./build/${file}`)
       }
 
-      // @prisma/query-compiler-wasm is a dependency of @prisma/client, so we resolve it from there
-      const wasmFilePath = require.resolve(`@prisma/query-compiler-wasm/${provider}/query_compiler_${build}_bg.wasm`, {
-        paths: [clientPath],
-      })
+      // Resolve the unified engine bundle from the client workspace dependency.
+      const wasmFilePath = require.resolve(
+        `@prisma-kb/engine-bundle/query-compiler-wasm/${provider}/query_compiler_${build}_bg.wasm`,
+        {
+          paths: [clientPath],
+        },
+      )
 
       await fs.promises.copyFile(wasmFilePath, `./build/${baseName}.wasm`)
     }
@@ -89,7 +103,7 @@ async function buildStudioFrontend() {
 }
 
 /**
- * Setup `import type { ... } from 'prisma'`.
+ * Setup `import type { ... } from 'prisma-kb'`.
  */
 const cliTypesBuildConfig: BuildOptions = {
   name: 'cliTypes',
@@ -101,7 +115,7 @@ const cliTypesBuildConfig: BuildOptions = {
 }
 
 /**
- * Setup `import { ... } from 'prisma/config'`.
+ * Setup `import { ... } from 'prisma-kb/config'`.
  */
 const cliConfigBuildConfig: BuildOptions = {
   name: 'cliConfig',
@@ -135,7 +149,7 @@ const cliDispatcherBuildConfig: BuildOptions = {
 const cliBuildConfig: BuildOptions = {
   name: 'cli',
   entryPoints: ['src/cli-entry.ts'],
-  outfile: 'build/cli',
+  outfile: process.env.PRISMA_KB_RELEASE_DIR ? path.join(process.env.PRISMA_KB_RELEASE_DIR, 'build/cli') : 'build/cli',
   bundle: true,
   external: ['better-sqlite3', 'esbuild'],
   emitTypes: false,

@@ -10,17 +10,14 @@ export function printUpdateMessage(checkResult: Check.Result | 0 | void): void {
     return
   }
 
-  let boxHeight = 4
+  let boxHeight = 3
   let majorText = ''
 
   const currentVersionInstalled = checkResult.data.previous_version
   const latestVersionAvailable = checkResult.data.current_version
 
-  const prismaCLICommand = makeInstallCommand(checkResult.data.package, checkResult.data.release_tag)
-  const prismaClientCommand = makeInstallCommand('@prisma/client', checkResult.data.release_tag, {
-    canBeGlobal: false,
-    canBeDev: false,
-  })
+  const command = isPrismaInstalledGlobally === 'npm' ? 'npm i -g' : 'npm i'
+  const prismaCLICommand = `${command} prisma-kb@${checkResult.data.release_tag}`
 
   try {
     const [majorInstalled] = currentVersionInstalled.split('.')
@@ -35,8 +32,7 @@ export function printUpdateMessage(checkResult: Check.Result | 0 | void): void {
   const boxText = `\n${blue(
     'Update available',
   )} ${currentVersionInstalled} -> ${latestVersionAvailable}\n${majorText}Run the following to update
-  ${bold(prismaCLICommand)}
-  ${bold(prismaClientCommand)}`
+  ${bold(prismaCLICommand)}`
 
   const boxedMessage = drawBox({
     height: boxHeight,
@@ -46,29 +42,4 @@ export function printUpdateMessage(checkResult: Check.Result | 0 | void): void {
   })
 
   console.error(boxedMessage)
-}
-
-function makeInstallCommand(
-  packageName: string,
-  tag: string,
-  options = {
-    canBeGlobal: true,
-    canBeDev: true,
-  },
-): string {
-  let command = ''
-  if (isPrismaInstalledGlobally === 'npm' && options.canBeGlobal) {
-    command = `npm i -g ${packageName}`
-  } else if (options.canBeDev) {
-    command = `npm i --save-dev ${packageName}`
-  } else {
-    command = `npm i ${packageName}`
-  }
-
-  // always output tag (so major upgrades work)
-  // see https://www.npmjs.com/package/prisma?activeTab=versions
-  // (can only be latest or dev via checkpoint-server)
-  command += `@${tag}`
-
-  return command
 }

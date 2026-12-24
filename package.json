@@ -12,8 +12,10 @@
     "build": "turbo build",
     "dev": "turbo dev",
     "watch": "pnpm -r run dev && WATCH=true pnpm -r --parallel --stream run dev",
-    "publish-all-dryrun": "tsx scripts/ci/publish.ts --publish --dry-run",
-    "publish-all": "tsx scripts/ci/publish.ts --publish",
+    "pack:kb": "node scripts/kb/pack.mjs",
+    "test:kb-package": "node scripts/kb/verify.mjs",
+    "publish-all-dryrun": "pnpm install --no-frozen-lockfile && node scripts/kb/pack.mjs --dry-run",
+    "publish-all": "pnpm install --no-frozen-lockfile && node scripts/kb/pack.mjs --publish",
     "bump-engines": "tsx scripts/bump-engines.ts",
     "test": "dotenv -e ../../.db.env -- tsx scripts/ci/publish.ts --test",
     "status": "tsx scripts/ci/publish.ts --status",
@@ -30,7 +32,7 @@
     "bench-stdout-only": "node -r esbuild-register scripts/bench.ts",
     "prepare": "is-ci || husky",
     "clean": "git clean -fdx -e /.envrc.local -e /docker/docker-compose.override.yml -e /sandbox -e /.jj",
-    "bundle-size": "pnpm i && pnpm build && pnpm -r --parallel exec pnpm pack && cd packages/bundle-size && pnpm run create-gzip-files"
+    "bundle-size": "pnpm i && pnpm build && pnpm run pack:kb && cd packages/bundle-size && pnpm run create-gzip-files"
   },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "4.4.1",
@@ -39,7 +41,7 @@
     "@microsoft/api-extractor": "7.52.11",
     "@octokit/graphql": "8.2.1",
     "@octokit/rest": "21.1.1",
-    "@prisma/engines": "workspace:*",
+    "@prisma-kb/engines": "workspace:*",
     "@sindresorhus/slugify": "2.2.1",
     "@size-limit/file": "11.2.0",
     "@slack/webhook": "7.0.5",
@@ -106,57 +108,5 @@
     "*.{js,ts}": [
       "eslint --fix"
     ]
-  },
-  "size-limit": [
-    {
-      "path": "packages/client/runtime/index-browser.js",
-      "gzip": false,
-      "brotli": false
-    },
-    {
-      "path": "packages/client/runtime/index-browser.d.ts",
-      "gzip": false,
-      "brotli": false
-    },
-    {
-      "path": "packages/cli/build/index.js",
-      "gzip": false,
-      "brotli": false
-    },
-    {
-      "path": "packages/client/prisma-client-0.0.0.tgz",
-      "gzip": false,
-      "brotli": false
-    },
-    {
-      "path": "packages/cli/prisma-0.0.0.tgz",
-      "gzip": false,
-      "brotli": false
-    },
-    {
-      "path": "packages/bundle-size/da-workers-libsql/output.tgz",
-      "gzip": false,
-      "brotli": false
-    },
-    {
-      "path": "packages/bundle-size/da-workers-neon/output.tgz",
-      "gzip": false,
-      "brotli": false
-    },
-    {
-      "path": "packages/bundle-size/da-workers-pg/output.tgz",
-      "gzip": false,
-      "brotli": false
-    },
-    {
-      "path": "packages/bundle-size/da-workers-planetscale/output.tgz",
-      "gzip": false,
-      "brotli": false
-    },
-    {
-      "path": "packages/bundle-size/da-workers-d1/output.tgz",
-      "gzip": false,
-      "brotli": false
-    }
-  ]
+  }
 }

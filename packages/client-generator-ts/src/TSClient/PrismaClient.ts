@@ -174,7 +174,7 @@ function queryRawTypedDefinition(context: GenerateContext) {
         Executes a typed SQL query and returns a typed result
         @example
         \`\`\`
-        import { myQuery } from '@prisma/client/sql'
+        import { myQuery } from './generated/prisma/sql'
 
         const result = await prisma.$queryRawTyped(myQuery())
         \`\`\`
